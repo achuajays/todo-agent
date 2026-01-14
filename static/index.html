@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do AI Agent</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #27272a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--accent), #a855f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .create-form {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .create-form h2 {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--accent), #7c3aed);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .todos-section h2 {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .todos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .todo-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .todo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .todo-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: var(--danger);
+        }
+
+        .priority-medium {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .priority-low {
+            background: var(--success);
+        }
+
+        .todo-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .todo-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .todo-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .status-completed {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .status-in_progress {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .status-pending {
+            border-color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .response-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent);
+            white-space: pre-wrap;
+        }
+
+        .delete-btn {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 0.5rem 1rem;
+            width: auto;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 To-Do AI Agent</h1>
+            <p>Create and manage your tasks with AI assistance</p>
+        </header>
+
+        <section class="create-form">
+            <h2>✨ Create New Task</h2>
+            <form id="todoForm">
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" placeholder="e.g., Doctor Appointment" required>
+                </div>
+                <div class="form-group">
+                    <label for="details">Details (include time, date, priority)</label>
+                    <textarea id="details" name="details"
+                        placeholder="e.g., I have an appointment at 3pm tomorrow with Dr. Smith. It's urgent."
+                        required></textarea>
+                </div>
+                <button type="submit" id="submitBtn">🚀 Create with AI</button>
+                <div id="responseMessage" class="response-message" style="display: none;"></div>
+            </form>
+        </section>
+
+        <section class="todos-section">
+            <h2>📋 Your Tasks</h2>
+            <div id="todosContainer" class="loading">Loading tasks...</div>
+        </section>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        async function loadTodos() {
+            const container = document.getElementById('todosContainer');
+            try {
+                const response = await fetch(`${API_BASE}/todos`);
+                const todos = await response.json();
+
+                if (todos.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No tasks yet!</h3>
+                            <p>Use the form above to create your first task with AI.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.className = 'todos-grid';
+                container.innerHTML = todos.map(todo => `
+                    <div class="todo-card">
+                        <div class="todo-header">
+                            <h3 class="todo-title">${escapeHtml(todo.title)}</h3>
+                            <span class="priority-badge priority-${todo.priority}">${todo.priority}</span>
+                        </div>
+                        ${todo.description ? `<p class="todo-description">${escapeHtml(todo.description)}</p>` : ''}
+                        <div class="todo-meta">
+                            <span class="status-badge status-${todo.status}">${formatStatus(todo.status)}</span>
+                            ${todo.due_date ? `<span>📅 ${formatDate(todo.due_date)}</span>` : ''}
+                            <span>🕐 Created ${formatDate(todo.created_at)}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTodo(${todo.id})">🗑️ Delete</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state"><p>Error loading tasks: ${error.message}</p></div>`;
+            }
+        }
+
+        async function createTodo(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            const responseDiv = document.getElementById('responseMessage');
+            const title = document.getElementById('title').value;
+            const details = document.getElementById('details').value;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Creating...';
+            responseDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/agent/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, details })
+                });
+                const data = await response.json();
+
+                responseDiv.style.display = 'block';
+                responseDiv.textContent = data.message;
+
+                document.getElementById('todoForm').reset();
+                await loadTodos();
+            } catch (error) {
+                responseDiv.style.display = 'block';
+                responseDiv.textContent = `Error: ${error.message}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 Create with AI';
+            }
+        }
+
+        async function deleteTodo(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            try {
+                await fetch(`${API_BASE}/todos/${id}`, { method: 'DELETE' });
+                await loadTodos();
+            } catch (error) {
+                alert(`Error deleting task: ${error.message}`);
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function formatStatus(status) {
+            return status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('todoForm').addEventListener('submit', createTodo);
+        loadTodos();
+    </script>
+</body>
+
+</html>
